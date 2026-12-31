@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-accent="cyan">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#07090e">
+  <meta name="theme-color" content="#06080d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ME MODE">
@@ -13,20 +13,37 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <style>
     :root {
-      --bg: #07090e;
-      --surface: rgba(14, 19, 30, 0.92);
-      --surface-2: rgba(20, 27, 43, 0.95);
-      --line: rgba(0, 240, 255, 0.24);
-      --line-pink: rgba(255, 43, 214, 0.28);
-      --text: #eef6ff;
-      --muted: #8ea0b8;
+      --bg: #06080d;
+      --surface: rgba(13, 18, 29, 0.88);
+      --surface-2: rgba(19, 26, 42, 0.94);
+      --surface-deep: rgba(5, 7, 12, 0.92);
+      --text: #f1f7ff;
+      --muted: #8ea2bc;
       --cyan: #00f0ff;
       --pink: #ff2bd6;
       --lime: #39ff9f;
       --amber: #ffd166;
       --danger: #ff4d6d;
-      --radius: 16px;
+      --accent: var(--cyan);
+      --accent-2: var(--pink);
+      --accent-rgb: 0, 240, 255;
+      --accent-2-rgb: 255, 43, 214;
+      --radius: 18px;
       --font: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    }
+
+    html[data-accent="pink"] {
+      --accent: #ff2bd6;
+      --accent-2: #00f0ff;
+      --accent-rgb: 255, 43, 214;
+      --accent-2-rgb: 0, 240, 255;
+    }
+
+    html[data-accent="lime"] {
+      --accent: #39ff9f;
+      --accent-2: #00f0ff;
+      --accent-rgb: 57, 255, 159;
+      --accent-2-rgb: 0, 240, 255;
     }
 
     * {
@@ -38,21 +55,22 @@
       padding: 0;
       min-height: 100%;
       background:
-        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.12), transparent 38%),
-        radial-gradient(circle at 85% 90%, rgba(255, 43, 214, 0.12), transparent 40%),
-        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        radial-gradient(ellipse 70% 45% at 15% 0%, rgba(var(--accent-rgb), 0.14), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 90% 95%, rgba(var(--accent-2-rgb), 0.12), transparent 60%),
+        linear-gradient(rgba(var(--accent-rgb), 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--accent-rgb), 0.025) 1px, transparent 1px),
         var(--bg);
-      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px, auto;
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px, auto;
       color: var(--text);
       font-family: var(--font);
       -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
     }
 
     .app {
       width: min(100%, 580px);
       margin: 0 auto;
-      padding: max(18px, env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+      padding: max(20px, env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom));
       display: grid;
       gap: 18px;
     }
@@ -62,65 +80,114 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 4px 2px;
+      padding: 2px 2px 4px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.35rem;
-      letter-spacing: 0.09em;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.11em;
       color: #ffffff;
-      text-shadow: 0 0 14px rgba(0, 240, 255, 0.6);
+      text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.55);
     }
 
     .brand p {
       margin: 4px 0 0;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
+      letter-spacing: 0.02em;
     }
 
-    .status-pill {
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       flex-shrink: 0;
+    }
+
+    .theme-picker {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
+      padding: 5px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(57, 255, 159, 0.45);
+      background: rgba(13, 18, 29, 0.85);
+      border: 1px solid rgba(142, 162, 188, 0.22);
+    }
+
+    .theme-dot {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .theme-dot[data-theme="cyan"] { background: #00f0ff; }
+    .theme-dot[data-theme="pink"] { background: #ff2bd6; }
+    .theme-dot[data-theme="lime"] { background: #39ff9f; }
+
+    .theme-dot[aria-pressed="true"] {
+      border-color: #ffffff;
+      transform: scale(1.12);
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .theme-dot[data-theme="cyan"][aria-pressed="true"] { box-shadow: 0 0 10px #00f0ff; }
+    .theme-dot[data-theme="pink"][aria-pressed="true"] { box-shadow: 0 0 10px #ff2bd6; }
+    .theme-dot[data-theme="lime"][aria-pressed="true"] { box-shadow: 0 0 10px #39ff9f; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(57, 255, 159, 0.38);
       background: rgba(57, 255, 159, 0.08);
       color: var(--lime);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.08em;
-      box-shadow: 0 0 14px rgba(57, 255, 159, 0.16);
+    }
+
+    .status-pill.offline {
+      border-color: rgba(255, 209, 102, 0.45);
+      background: rgba(255, 209, 102, 0.1);
+      color: var(--amber);
     }
 
     .status-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--lime);
-      box-shadow: 0 0 8px var(--lime);
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
     }
 
     .card {
+      position: relative;
       background: var(--surface);
-      border: 1px solid var(--line);
+      border: 1px solid rgba(var(--accent-rgb), 0.24);
       border-radius: var(--radius);
       padding: 18px;
       box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.02) inset,
-        0 12px 32px rgba(0, 0, 0, 0.45),
-        0 0 24px rgba(0, 240, 255, 0.06);
-      backdrop-filter: blur(10px);
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 16px 38px rgba(0, 0, 0, 0.48),
+        0 0 28px rgba(var(--accent-rgb), 0.06);
+      backdrop-filter: blur(12px);
     }
 
-    .card--pink {
-      border-color: var(--line-pink);
+    .card--secondary {
+      border-color: rgba(var(--accent-2-rgb), 0.26);
       box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.02) inset,
-        0 12px 32px rgba(0, 0, 0, 0.45),
-        0 0 24px rgba(255, 43, 214, 0.07);
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 16px 38px rgba(0, 0, 0, 0.48),
+        0 0 28px rgba(var(--accent-2-rgb), 0.06);
     }
 
     .card-head {
@@ -133,22 +200,23 @@
 
     .card-title {
       margin: 0;
-      font-size: 0.88rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--cyan);
-      text-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+      color: var(--accent);
+      text-shadow: 0 0 12px rgba(var(--accent-rgb), 0.45);
     }
 
-    .card--pink .card-title {
-      color: var(--pink);
-      text-shadow: 0 0 10px rgba(255, 43, 214, 0.45);
+    .card--secondary .card-title {
+      color: var(--accent-2);
+      text-shadow: 0 0 12px rgba(var(--accent-2-rgb), 0.45);
     }
 
     .meta {
       font-size: 0.78rem;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
     button {
@@ -158,22 +226,22 @@
       touch-action: manipulation;
       border-radius: 12px;
       border: 1px solid transparent;
-      transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.08s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
     }
 
     button:active:not(:disabled) {
-      transform: scale(0.97);
+      transform: scale(0.965);
     }
 
     button:disabled {
-      opacity: 0.4;
+      opacity: 0.38;
       cursor: not-allowed;
     }
 
     button:focus-visible,
     input:focus-visible,
     textarea:focus-visible {
-      outline: 2px solid var(--cyan);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
@@ -183,10 +251,20 @@
     textarea {
       font-family: inherit;
       color: var(--text);
-      background: #06080d;
-      border-radius: 10px;
-      border: 1px solid rgba(142, 160, 184, 0.28);
-      font-size: 0.95rem;
+      background: var(--surface-deep);
+      border-radius: 11px;
+      border: 1px solid rgba(142, 162, 188, 0.25);
+      font-size: 0.96rem;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="search"]:focus,
+    input[type="number"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: rgba(var(--accent-rgb), 0.65);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
     }
 
     /* Counter */
@@ -199,15 +277,14 @@
     .counter-label-input {
       flex: 1;
       min-width: 0;
-      min-height: 40px;
-      padding: 6px 12px;
-      border-color: rgba(0, 240, 255, 0.24);
+      min-height: 42px;
+      padding: 8px 12px;
+      border-color: rgba(var(--accent-rgb), 0.22);
     }
 
-    .counter-label-input::placeholder,
-    .search-input::placeholder,
+    input::placeholder,
     textarea::placeholder {
-      color: #64748b;
+      color: #62748b;
     }
 
     .goal-row {
@@ -217,8 +294,8 @@
       margin-bottom: 12px;
       padding: 10px;
       border-radius: 12px;
-      background: rgba(6, 8, 13, 0.75);
-      border: 1px solid rgba(0, 240, 255, 0.22);
+      background: rgba(5, 7, 12, 0.78);
+      border: 1px solid rgba(var(--accent-rgb), 0.22);
     }
 
     .goal-row.open {
@@ -241,47 +318,50 @@
     .counter-display {
       position: relative;
       text-align: center;
-      padding: 18px 12px 16px;
+      padding: 20px 14px 18px;
       margin-bottom: 14px;
-      border-radius: 14px;
-      background: #06080d;
-      border: 1px solid rgba(0, 240, 255, 0.28);
-      box-shadow: inset 0 0 22px rgba(0, 240, 255, 0.08);
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.11), transparent 70%),
+        var(--surface-deep);
+      border: 1px solid rgba(var(--accent-rgb), 0.28);
+      box-shadow: inset 0 0 24px rgba(var(--accent-rgb), 0.06);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .counter-display.goal-reached {
       border-color: rgba(57, 255, 159, 0.75);
       box-shadow:
-        inset 0 0 24px rgba(57, 255, 159, 0.16),
-        0 0 18px rgba(57, 255, 159, 0.24);
+        inset 0 0 28px rgba(57, 255, 159, 0.16),
+        0 0 22px rgba(57, 255, 159, 0.22);
     }
 
     .counter-value {
-      font-size: clamp(3rem, 14vw, 4.5rem);
+      font-size: clamp(3.2rem, 15vw, 4.75rem);
       font-weight: 800;
       line-height: 1.05;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       color: #ffffff;
       text-shadow:
-        0 0 12px rgba(0, 240, 255, 0.85),
-        0 0 28px rgba(0, 240, 255, 0.35);
-      transition: transform 0.12s ease;
+        0 0 14px rgba(var(--accent-rgb), 0.8),
+        0 0 32px rgba(var(--accent-rgb), 0.28);
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .counter-display.goal-reached .counter-value {
       text-shadow:
-        0 0 14px rgba(57, 255, 159, 0.85),
-        0 0 28px rgba(57, 255, 159, 0.4);
+        0 0 16px rgba(57, 255, 159, 0.85),
+        0 0 32px rgba(57, 255, 159, 0.38);
     }
 
     .counter-value.bump {
-      transform: scale(1.08);
+      transform: scale(1.07);
     }
 
     .goal-progress-wrap {
       display: none;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .goal-progress-wrap.visible {
@@ -295,18 +375,19 @@
       font-size: 0.76rem;
       color: var(--muted);
       margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
     }
 
     .goal-badge {
       display: none;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      background: rgba(57, 255, 159, 0.14);
-      border: 1px solid rgba(57, 255, 159, 0.55);
+      background: rgba(57, 255, 159, 0.15);
+      border: 1px solid rgba(57, 255, 159, 0.6);
       color: var(--lime);
-      font-weight: 700;
-      font-size: 0.7rem;
-      letter-spacing: 0.06em;
+      font-weight: 800;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
     }
 
     .goal-reached .goal-badge {
@@ -324,14 +405,14 @@
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--cyan), var(--pink));
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
-      transition: width 0.2s ease;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.55);
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .goal-reached .progress-fill {
       background: linear-gradient(90deg, var(--lime), var(--cyan));
-      box-shadow: 0 0 12px rgba(57, 255, 159, 0.7);
+      box-shadow: 0 0 14px rgba(57, 255, 159, 0.7);
     }
 
     .counter-controls {
@@ -341,32 +422,32 @@
     }
 
     .btn-counter {
-      min-height: 60px;
-      font-size: 1.6rem;
+      min-height: 62px;
+      font-size: 1.65rem;
       color: #ffffff;
       background: var(--surface-2);
     }
 
     .btn-minus {
-      border-color: rgba(255, 43, 214, 0.5);
-      color: #ffd1f6;
-      box-shadow: 0 0 16px rgba(255, 43, 214, 0.18);
+      border-color: rgba(var(--accent-2-rgb), 0.48);
+      color: #f8e8ff;
+      box-shadow: 0 0 16px rgba(var(--accent-2-rgb), 0.14);
     }
 
     .btn-minus:hover {
-      background: rgba(255, 43, 214, 0.14);
-      box-shadow: 0 0 22px rgba(255, 43, 214, 0.32);
+      background: rgba(var(--accent-2-rgb), 0.14);
+      box-shadow: 0 0 22px rgba(var(--accent-2-rgb), 0.28);
     }
 
     .btn-plus {
-      border-color: rgba(0, 240, 255, 0.65);
-      color: #d9fcff;
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+      border-color: rgba(var(--accent-rgb), 0.65);
+      color: #ebffff;
+      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.2);
     }
 
     .btn-plus:hover {
-      background: rgba(0, 240, 255, 0.14);
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.38);
+      background: rgba(var(--accent-rgb), 0.14);
+      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.35);
     }
 
     .counter-sub {
@@ -378,26 +459,27 @@
 
     .btn-chip {
       min-height: 44px;
-      font-size: 0.86rem;
-      background: rgba(255, 255, 255, 0.03);
-      border-color: rgba(142, 160, 184, 0.28);
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.035);
+      border-color: rgba(142, 162, 188, 0.26);
       color: var(--text);
     }
 
     .btn-chip:hover:not(:disabled) {
-      border-color: rgba(0, 240, 255, 0.55);
-      color: var(--cyan);
+      border-color: rgba(var(--accent-rgb), 0.55);
+      color: var(--accent);
     }
 
     .btn-reset {
-      color: #ffb3c1;
-      border-color: rgba(255, 77, 109, 0.35);
+      color: #ffb6c3;
+      border-color: rgba(255, 77, 109, 0.34);
     }
 
-    .btn-reset:hover:not(:disabled) {
+    .btn-reset.armed {
+      background: rgba(255, 77, 109, 0.22);
       border-color: var(--danger);
-      background: rgba(255, 77, 109, 0.12);
-      color: #ffd6de;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 77, 109, 0.32);
     }
 
     .history-wrap {
@@ -406,6 +488,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      min-height: 22px;
     }
 
     .history-label {
@@ -418,20 +501,20 @@
       font-size: 0.72rem;
       padding: 3px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(142, 160, 184, 0.25);
-      background: rgba(6, 8, 13, 0.8);
+      border: 1px solid rgba(142, 162, 188, 0.22);
+      background: var(--surface-deep);
       color: #cbd5e1;
       font-variant-numeric: tabular-nums;
     }
 
     .history-chip--pos {
-      border-color: rgba(0, 240, 255, 0.35);
-      color: var(--cyan);
+      border-color: rgba(var(--accent-rgb), 0.35);
+      color: var(--accent);
     }
 
     .history-chip--neg {
-      border-color: rgba(255, 43, 214, 0.35);
-      color: #ff9be9;
+      border-color: rgba(var(--accent-2-rgb), 0.35);
+      color: var(--accent-2);
     }
 
     /* Notes */
@@ -441,25 +524,39 @@
       margin-bottom: 14px;
     }
 
+    .textarea-wrap {
+      position: relative;
+    }
+
     textarea {
       width: 100%;
-      min-height: 90px;
+      min-height: 94px;
       resize: vertical;
-      padding: 12px 14px;
-      border-color: rgba(255, 43, 214, 0.35);
+      padding: 12px 14px 26px;
+      border-color: rgba(var(--accent-2-rgb), 0.34);
       font-size: 1rem;
-      line-height: 1.5;
+      line-height: 1.55;
+    }
+
+    .char-count {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
     }
 
     .btn-add {
       min-height: 48px;
       font-size: 0.95rem;
       letter-spacing: 0.04em;
-      color: #07090e;
-      background: linear-gradient(135deg, var(--pink), var(--cyan));
+      color: #05070c;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
       box-shadow:
-        0 0 18px rgba(255, 43, 214, 0.3),
-        0 0 18px rgba(0, 240, 255, 0.22);
+        0 0 18px rgba(var(--accent-2-rgb), 0.26),
+        0 0 18px rgba(var(--accent-rgb), 0.2);
     }
 
     .btn-add:hover {
@@ -489,31 +586,33 @@
     }
 
     .note-item {
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(6, 8, 13, 0.9);
-      border: 1px solid rgba(142, 160, 184, 0.22);
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: var(--surface-deep);
+      border: 1px solid rgba(142, 162, 188, 0.2);
       display: grid;
-      gap: 8px;
+      gap: 10px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
     .note-item.pinned {
-      border-color: rgba(255, 209, 102, 0.65);
-      box-shadow: 0 0 14px rgba(255, 209, 102, 0.12);
+      border-color: rgba(255, 209, 102, 0.62);
+      box-shadow: 0 0 16px rgba(255, 209, 102, 0.1);
     }
 
     .note-text {
       margin: 0;
       white-space: pre-wrap;
       word-break: break-word;
-      line-height: 1.55;
+      line-height: 1.6;
       font-size: 0.95rem;
       color: var(--text);
     }
 
     .note-edit-area {
-      min-height: 80px;
-      border-color: rgba(0, 240, 255, 0.45);
+      min-height: 86px;
+      padding-bottom: 12px;
+      border-color: rgba(var(--accent-rgb), 0.5);
     }
 
     .note-footer {
@@ -531,8 +630,9 @@
     }
 
     .pin-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
       color: var(--amber);
       border: 1px solid rgba(255, 209, 102, 0.45);
       background: rgba(255, 209, 102, 0.1);
@@ -543,6 +643,7 @@
     .note-time {
       font-size: 0.74rem;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .note-actions {
@@ -552,21 +653,21 @@
     }
 
     .btn-small {
-      min-height: 36px;
+      min-height: 34px;
       padding: 0 10px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       background: rgba(255, 255, 255, 0.04);
-      border-color: rgba(142, 160, 184, 0.28);
+      border-color: rgba(142, 162, 188, 0.25);
       color: var(--text);
     }
 
     .btn-small:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .btn-pin.active {
-      border-color: rgba(255, 209, 102, 0.65);
+      border-color: rgba(255, 209, 102, 0.62);
       color: var(--amber);
       background: rgba(255, 209, 102, 0.1);
     }
@@ -574,7 +675,7 @@
     .btn-save {
       border-color: rgba(57, 255, 159, 0.55);
       color: var(--lime);
-      background: rgba(57, 255, 159, 0.08);
+      background: rgba(57, 255, 159, 0.09);
     }
 
     .btn-del:hover {
@@ -587,17 +688,19 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(142, 162, 188, 0.14);
       flex-wrap: wrap;
     }
 
     .empty {
       margin: 0;
-      padding: 18px 12px;
+      padding: 20px 12px;
       text-align: center;
       font-size: 0.88rem;
       color: var(--muted);
-      border: 1px dashed rgba(142, 160, 184, 0.25);
+      border: 1px dashed rgba(142, 162, 188, 0.24);
       border-radius: 12px;
     }
 
@@ -605,30 +708,59 @@
       text-align: center;
       font-size: 0.74rem;
       color: var(--muted);
-      padding-top: 4px;
+      padding-top: 2px;
+      line-height: 1.5;
     }
 
     .toast {
       position: fixed;
       left: 50%;
       bottom: calc(20px + env(safe-area-inset-bottom));
-      transform: translate(-50%, 16px);
+      transform: translate(-50%, 20px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       padding: 10px 16px;
       border-radius: 999px;
-      background: rgba(10, 14, 24, 0.96);
-      border: 1px solid rgba(0, 240, 255, 0.55);
-      color: var(--cyan);
-      font-size: 0.85rem;
+      background: rgba(9, 13, 22, 0.96);
+      border: 1px solid rgba(var(--accent-rgb), 0.55);
+      color: var(--text);
+      font-size: 0.84rem;
       font-weight: 700;
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.28);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(var(--accent-rgb), 0.25);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: calc(100vw - 32px);
+      z-index: 20;
     }
 
     .toast.show {
       opacity: 1;
       transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .toast-action {
+      min-height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: rgba(var(--accent-rgb), 0.16);
+      border-color: rgba(var(--accent-rgb), 0.55);
+      color: var(--accent);
+    }
+
+    @media (max-width: 420px) {
+      .status-pill { display: none; }
+      .card { padding: 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -637,9 +769,16 @@
     <header>
       <div class="brand">
         <h1>ME MODE</h1>
-        <p>Counter &amp; Quick Notes — 自動保存（ブラウザ内）</p>
+        <p>Counter &amp; Quick Notes — ローカル自動保存</p>
       </div>
-      <span class="status-pill"><span class="status-dot"></span>ONLINE</span>
+      <div class="header-right">
+        <div class="theme-picker" role="group" aria-label="アクセントカラー">
+          <button class="theme-dot" type="button" data-theme="cyan" aria-label="シアン" aria-pressed="true"></button>
+          <button class="theme-dot" type="button" data-theme="pink" aria-label="マゼンタ" aria-pressed="false"></button>
+          <button class="theme-dot" type="button" data-theme="lime" aria-label="ライム" aria-pressed="false"></button>
+        </div>
+        <span id="status-pill" class="status-pill"><span class="status-dot"></span><span id="status-text">ONLINE</span></span>
+      </div>
     </header>
 
     <section class="card" aria-labelledby="counter-heading">
@@ -694,18 +833,21 @@
       <div id="history-wrap" class="history-wrap" aria-label="最近の増減履歴"></div>
     </section>
 
-    <section class="card card--pink" aria-labelledby="notes-heading">
+    <section class="card card--secondary" aria-labelledby="notes-heading">
       <div class="card-head">
         <h2 id="notes-heading" class="card-title">Quick Notes</h2>
         <span id="note-count" class="meta">0 件</span>
       </div>
 
       <form id="note-form" class="note-form">
-        <textarea
-          id="note-input"
-          placeholder="ここにメモを入力…（Ctrl / Cmd + Enter でも追加できます）"
-          aria-label="メモ内容"
-        ></textarea>
+        <div class="textarea-wrap">
+          <textarea
+            id="note-input"
+            placeholder="ここにメモを入力…（Ctrl / Cmd + Enter でも追加）"
+            aria-label="メモ内容"
+          ></textarea>
+          <span id="char-count" class="char-count">0 文字</span>
+        </div>
         <button class="btn-add" type="submit">メモを追加</button>
       </form>
 
@@ -722,16 +864,23 @@
 
       <ul id="note-list" class="note-list" aria-live="polite"></ul>
 
-      <div id="notes-utility" class="notes-utility" hidden>
-        <button id="btn-copy-all" class="btn-small" type="button">全件コピー</button>
+      <div class="notes-utility">
+        <button id="btn-copy-all" class="btn-small" type="button" hidden>全件コピー</button>
         <button id="btn-export-json" class="btn-small" type="button">JSON書き出し</button>
+        <button id="btn-import-json" class="btn-small" type="button">JSON読み込み</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
       </div>
     </section>
 
-    <footer>ME MODE — データはこの端末のブラウザ（localStorage）にのみ保存されます。</footer>
+    <footer>
+      ME MODE — データはこの端末のブラウザ（localStorage）にのみ保存されます。
+    </footer>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button id="toast-action" class="toast-action" type="button" hidden></button>
+  </div>
 
   <script>
     (() => {
@@ -739,7 +888,9 @@
       const STORAGE_COUNT = "satellite_neon_count_v1";
       const STORAGE_NOTES = "satellite_neon_notes_v1";
       const STORAGE_META = "me_mode_counter_meta_v1";
+      const STORAGE_THEME = "me_mode_theme_v1";
       const MAX_HISTORY = 6;
+      const VALID_THEMES = new Set(["cyan", "pink", "lime"]);
 
       const countEl = document.getElementById("count-value");
       const counterDisplay = document.getElementById("counter-display");
@@ -750,25 +901,72 @@
       const goalProgressText = document.getElementById("goal-progress-text");
       const goalProgressFill = document.getElementById("goal-progress-fill");
       const btnUndo = document.getElementById("btn-undo");
+      const btnReset = document.getElementById("btn-reset");
       const historyWrap = document.getElementById("history-wrap");
 
       const noteCountEl = document.getElementById("note-count");
       const noteForm = document.getElementById("note-form");
       const noteInput = document.getElementById("note-input");
+      const charCountEl = document.getElementById("char-count");
       const noteSearch = document.getElementById("note-search");
       const btnClearSearch = document.getElementById("btn-clear-search");
       const noteList = document.getElementById("note-list");
-      const notesUtility = document.getElementById("notes-utility");
+      const btnCopyAll = document.getElementById("btn-copy-all");
+      const importFileInput = document.getElementById("import-file");
+
+      const statusPill = document.getElementById("status-pill");
+      const statusText = document.getElementById("status-text");
       const toastEl = document.getElementById("toast");
+      const toastMessage = document.getElementById("toast-message");
+      const toastAction = document.getElementById("toast-action");
 
       let toastTimer = null;
+      let resetArmTimer = null;
       let editingId = null;
 
-      function showToast(message) {
-        toastEl.textContent = message;
+      function vibrate(ms = 10) {
+        if (typeof navigator.vibrate === "function") {
+          try { navigator.vibrate(ms); } catch {}
+        }
+      }
+
+      function showToast(message, options = {}) {
+        const { actionLabel = null, onAction = null, duration = 1800 } = options;
+        toastMessage.textContent = message;
+        if (actionLabel && typeof onAction === "function") {
+          toastAction.textContent = actionLabel;
+          toastAction.hidden = false;
+          toastAction.onclick = () => {
+            hideToast();
+            onAction();
+          };
+        } else {
+          toastAction.hidden = true;
+          toastAction.onclick = null;
+        }
         toastEl.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+        toastTimer = setTimeout(hideToast, duration);
+      }
+
+      function hideToast() {
+        toastEl.classList.remove("show");
+        clearTimeout(toastTimer);
+      }
+
+      function applyTheme(theme) {
+        const next = VALID_THEMES.has(theme) ? theme : "cyan";
+        document.documentElement.setAttribute("data-accent", next);
+        localStorage.setItem(STORAGE_THEME, next);
+        for (const dot of document.querySelectorAll(".theme-dot")) {
+          dot.setAttribute("aria-pressed", String(dot.dataset.theme === next));
+        }
+      }
+
+      function updateOnlineStatus() {
+        const online = navigator.onLine;
+        statusPill.classList.toggle("offline", !online);
+        statusText.textContent = online ? "ONLINE" : "OFFLINE";
       }
 
       function safeParse(raw, fallback) {
@@ -796,16 +994,25 @@
         };
       }
 
+      function normalizeNote(raw) {
+        if (!raw || typeof raw !== "object") return null;
+        const text = typeof raw.text === "string" ? raw.text : "";
+        if (!text.trim()) return null;
+        return {
+          id: typeof raw.id === "string" && raw.id
+            ? raw.id
+            : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          text,
+          createdAt: typeof raw.createdAt === "string" ? raw.createdAt : new Date().toISOString(),
+          updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : null,
+          pinned: Boolean(raw.pinned),
+        };
+      }
+
       function loadNotes() {
         const parsed = safeParse(localStorage.getItem(STORAGE_NOTES), []);
         if (!Array.isArray(parsed)) return [];
-        return parsed.map((n) => ({
-          id: String(n.id ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`),
-          text: String(n.text ?? ""),
-          createdAt: n.createdAt ?? new Date().toISOString(),
-          updatedAt: n.updatedAt ?? null,
-          pinned: Boolean(n.pinned),
-        }));
+        return parsed.map(normalizeNote).filter(Boolean);
       }
 
       let count = loadCount();
@@ -836,6 +1043,12 @@
         });
       }
 
+      function disarmReset() {
+        clearTimeout(resetArmTimer);
+        btnReset.classList.remove("armed");
+        btnReset.textContent = "リセット";
+      }
+
       function renderCounter(animate = false) {
         countEl.textContent = String(count);
         if (animate) {
@@ -856,6 +1069,8 @@
         }
 
         btnUndo.disabled = undoStack.length === 0;
+        btnReset.disabled = count === 0;
+        if (count === 0) disarmReset();
 
         historyWrap.textContent = "";
         if (meta.history.length > 0) {
@@ -878,12 +1093,14 @@
 
       function applyCountChange(nextCount, deltaLabel) {
         if (nextCount === count) return;
+        disarmReset();
         undoStack.push({
           prevCount: count,
           prevHistory: meta.history.slice(),
         });
         if (undoStack.length > 30) undoStack.shift();
 
+        const reachedNow = meta.goal && count < meta.goal && nextCount >= meta.goal;
         count = nextCount;
         meta.history.unshift({
           delta: deltaLabel,
@@ -894,8 +1111,9 @@
         saveCount();
         saveMeta();
         renderCounter(true);
+        vibrate(reachedNow ? 28 : 8);
 
-        if (meta.goal && count >= meta.goal && count - deltaLabel < meta.goal) {
+        if (reachedNow) {
           showToast("目標達成!");
         }
       }
@@ -919,7 +1137,7 @@
           ? `${visibleNotes.length} / ${notes.length} 件`
           : `${notes.length} 件`;
         btnClearSearch.hidden = !query;
-        notesUtility.hidden = notes.length === 0;
+        btnCopyAll.hidden = notes.length === 0;
         noteList.textContent = "";
 
         if (visibleNotes.length === 0) {
@@ -941,21 +1159,7 @@
             editArea.value = note.text;
             editArea.setAttribute("aria-label", "メモを編集");
 
-            const editFooter = document.createElement("div");
-            editFooter.className = "note-footer";
-
-            const hint = document.createElement("span");
-            hint.className = "note-time";
-            hint.textContent = "編集中";
-
-            const editActions = document.createElement("div");
-            editActions.className = "note-actions";
-
-            const saveBtn = document.createElement("button");
-            saveBtn.type = "button";
-            saveBtn.className = "btn-small btn-save";
-            saveBtn.textContent = "保存";
-            saveBtn.addEventListener("click", () => {
+            const commitEdit = () => {
               const updated = editArea.value.trim();
               if (!updated) {
                 showToast("空のメモは保存できません");
@@ -967,22 +1171,53 @@
               saveNotes();
               renderNotes();
               showToast("メモを更新しました");
+            };
+
+            const cancelEdit = () => {
+              editingId = null;
+              renderNotes();
+            };
+
+            editArea.addEventListener("keydown", (event) => {
+              if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+                event.preventDefault();
+                commitEdit();
+              } else if (event.key === "Escape") {
+                event.preventDefault();
+                cancelEdit();
+              }
             });
+
+            const editFooter = document.createElement("div");
+            editFooter.className = "note-footer";
+
+            const hint = document.createElement("span");
+            hint.className = "note-time";
+            hint.textContent = "Ctrl+Enterで保存 / Escで取消";
+
+            const editActions = document.createElement("div");
+            editActions.className = "note-actions";
+
+            const saveBtn = document.createElement("button");
+            saveBtn.type = "button";
+            saveBtn.className = "btn-small btn-save";
+            saveBtn.textContent = "保存";
+            saveBtn.addEventListener("click", commitEdit);
 
             const cancelBtn = document.createElement("button");
             cancelBtn.type = "button";
             cancelBtn.className = "btn-small";
-            cancelBtn.textContent = "キャンセル";
-            cancelBtn.addEventListener("click", () => {
-              editingId = null;
-              renderNotes();
-            });
+            cancelBtn.textContent = "取消";
+            cancelBtn.addEventListener("click", cancelEdit);
 
             editActions.append(saveBtn, cancelBtn);
             editFooter.append(hint, editActions);
             li.append(editArea, editFooter);
             noteList.appendChild(li);
-            requestAnimationFrame(() => editArea.focus());
+            requestAnimationFrame(() => {
+              editArea.focus();
+              editArea.setSelectionRange(editArea.value.length, editArea.value.length);
+            });
             continue;
           }
 
@@ -1049,10 +1284,22 @@
           delBtn.className = "btn-small btn-del";
           delBtn.textContent = "削除";
           delBtn.addEventListener("click", () => {
+            const removed = { ...note };
+            const removedIndex = notes.findIndex((n) => n.id === note.id);
             notes = notes.filter((n) => n.id !== note.id);
             saveNotes();
             renderNotes();
-            showToast("メモを削除しました");
+            showToast("メモを削除しました", {
+              actionLabel: "元に戻す",
+              duration: 5000,
+              onAction: () => {
+                if (notes.some((n) => n.id === removed.id)) return;
+                notes.splice(Math.max(0, removedIndex), 0, removed);
+                saveNotes();
+                renderNotes();
+                showToast("削除を取り消しました");
+              },
+            });
           });
 
           actions.append(pinBtn, editBtn, copyBtn, delBtn);
@@ -1062,9 +1309,16 @@
         }
       }
 
+      function updateCharCount() {
+        charCountEl.textContent = `${noteInput.value.length} 文字`;
+      }
+
       function addNote() {
         const text = noteInput.value.trim();
-        if (!text) return;
+        if (!text) {
+          noteInput.focus();
+          return;
+        }
         const id = typeof crypto.randomUUID === "function"
           ? crypto.randomUUID()
           : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -1078,11 +1332,45 @@
         });
         saveNotes();
         noteInput.value = "";
+        updateCharCount();
+        if (noteSearch.value.trim()) {
+          noteSearch.value = "";
+        }
+        editingId = null;
         renderNotes();
+        vibrate(10);
         showToast("メモを追加しました");
       }
 
-      // Initialize counter metadata inputs
+      function saveGoal() {
+        const value = Number.parseInt(goalInput.value, 10);
+        if (Number.isNaN(value) || value <= 0) {
+          showToast("1以上の数値を入力してください");
+          goalInput.focus();
+          return;
+        }
+        meta.goal = value;
+        saveMeta();
+        goalRow.classList.remove("open");
+        renderCounter(false);
+        showToast(`目標を ${value} に設定しました`);
+      }
+
+      // Theme picker
+      applyTheme(localStorage.getItem(STORAGE_THEME) || "cyan");
+      for (const dot of document.querySelectorAll(".theme-dot")) {
+        dot.addEventListener("click", () => {
+          applyTheme(dot.dataset.theme);
+          vibrate(8);
+        });
+      }
+
+      // Online / offline indicator
+      updateOnlineStatus();
+      window.addEventListener("online", updateOnlineStatus);
+      window.addEventListener("offline", updateOnlineStatus);
+
+      // Counter events
       counterLabelInput.value = meta.label;
       if (meta.goal) goalInput.value = String(meta.goal);
 
@@ -1096,17 +1384,12 @@
         if (open) goalInput.focus();
       });
 
-      document.getElementById("btn-save-goal").addEventListener("click", () => {
-        const value = Number.parseInt(goalInput.value, 10);
-        if (Number.isNaN(value) || value <= 0) {
-          showToast("1以上の数値を入力してください");
-          return;
+      document.getElementById("btn-save-goal").addEventListener("click", saveGoal);
+      goalInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          saveGoal();
         }
-        meta.goal = value;
-        saveMeta();
-        goalRow.classList.remove("open");
-        renderCounter(false);
-        showToast(`目標を ${value} に設定しました`);
       });
 
       document.getElementById("btn-clear-goal").addEventListener("click", () => {
@@ -1126,26 +1409,37 @@
       btnUndo.addEventListener("click", () => {
         const prev = undoStack.pop();
         if (!prev) return;
+        disarmReset();
         count = prev.prevCount;
         meta.history = prev.prevHistory;
         saveCount();
         saveMeta();
         renderCounter(true);
+        vibrate(8);
         showToast("1つ戻しました");
       });
 
-      document.getElementById("btn-reset").addEventListener("click", () => {
+      // Two-tap in-app reset confirmation (no blocking browser dialog)
+      btnReset.addEventListener("click", () => {
         if (count === 0) return;
-        if (!confirm("カウンターを 0 にリセットしますか？")) return;
+        if (!btnReset.classList.contains("armed")) {
+          btnReset.classList.add("armed");
+          btnReset.textContent = "本当に?";
+          clearTimeout(resetArmTimer);
+          resetArmTimer = setTimeout(disarmReset, 3000);
+          return;
+        }
         applyCountChange(0, -count);
         showToast("リセットしました");
       });
 
+      // Note events
       noteForm.addEventListener("submit", (event) => {
         event.preventDefault();
         addNote();
       });
 
+      noteInput.addEventListener("input", updateCharCount);
       noteInput.addEventListener("keydown", (event) => {
         if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
           event.preventDefault();
@@ -1165,7 +1459,7 @@
         noteSearch.focus();
       });
 
-      document.getElementById("btn-copy-all").addEventListener("click", async () => {
+      btnCopyAll.addEventListener("click", async () => {
         const text = sortedAndFilteredNotes()
           .map((n) => `${n.pinned ? "[PIN] " : ""}${n.text}`)
           .join("\n\n---\n\n");
@@ -1181,7 +1475,9 @@
       document.getElementById("btn-export-json").addEventListener("click", () => {
         const payload = {
           app: "ME MODE",
+          version: 3,
           exportedAt: new Date().toISOString(),
+          theme: localStorage.getItem(STORAGE_THEME) || "cyan",
           counter: { count, label: meta.label, goal: meta.goal, history: meta.history },
           notes,
         };
@@ -1197,6 +1493,72 @@
         showToast("JSONを書き出しました");
       });
 
+      document.getElementById("btn-import-json").addEventListener("click", () => {
+        importFileInput.value = "";
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener("change", async () => {
+        const file = importFileInput.files && importFileInput.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          showToast("ファイルサイズが大きすぎます（2MB以下）");
+          return;
+        }
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!data || typeof data !== "object") {
+            throw new Error("invalid");
+          }
+          if (data.counter && typeof data.counter === "object") {
+            if (Number.isInteger(data.counter.count)) {
+              count = data.counter.count;
+              saveCount();
+            }
+            meta = {
+              label: typeof data.counter.label === "string" ? data.counter.label.slice(0, 40) : "",
+              goal: Number.isInteger(data.counter.goal) && data.counter.goal > 0 ? data.counter.goal : null,
+              history: Array.isArray(data.counter.history) ? data.counter.history.slice(0, MAX_HISTORY) : [],
+            };
+            saveMeta();
+            counterLabelInput.value = meta.label;
+            goalInput.value = meta.goal ? String(meta.goal) : "";
+          }
+          if (Array.isArray(data.notes)) {
+            const imported = data.notes.map(normalizeNote).filter(Boolean);
+            const existingIds = new Set(notes.map((n) => n.id));
+            const merged = [...notes];
+            for (const item of imported) {
+              if (!existingIds.has(item.id)) {
+                merged.push(item);
+                existingIds.add(item.id);
+              }
+            }
+            notes = merged;
+            saveNotes();
+          }
+          if (typeof data.theme === "string" && VALID_THEMES.has(data.theme)) {
+            applyTheme(data.theme);
+          }
+          undoStack = [];
+          editingId = null;
+          renderCounter(false);
+          renderNotes();
+          showToast("バックアップを読み込みました");
+        } catch {
+          showToast("JSONの形式が正しくありません");
+        }
+      });
+
+      // Register Service Worker for offline support
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      updateCharCount();
       renderCounter(false);
       renderNotes();
     })();
