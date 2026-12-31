@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#07090e">
+  <title>NEON COUNTER &amp; NOTES | 新拠点 稼働テスト</title>
+  <style>
+    :root {
+      --bg: #07090e;
+      --surface: rgba(14, 19, 30, 0.92);
+      --surface-2: rgba(20, 27, 43, 0.95);
+      --line: rgba(0, 240, 255, 0.22);
+      --line-pink: rgba(255, 43, 214, 0.28);
+      --text: #eef6ff;
+      --muted: #8ea0b8;
+      --cyan: #00f0ff;
+      --pink: #ff2bd6;
+      --lime: #39ff9f;
+      --danger: #ff4d6d;
+      --radius: 16px;
+      --font: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 90%, rgba(255, 43, 214, 0.12), transparent 40%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        var(--bg);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px, auto;
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+      display: grid;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(57, 255, 159, 0.45);
+      background: rgba(57, 255, 159, 0.08);
+      color: var(--lime);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      box-shadow: 0 0 14px rgba(57, 255, 159, 0.16);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 8px var(--lime);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+        0 12px 32px rgba(0, 0, 0, 0.45),
+        0 0 24px rgba(0, 240, 255, 0.06);
+      backdrop-filter: blur(10px);
+    }
+
+    .card--pink {
+      border-color: var(--line-pink);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+        0 12px 32px rgba(0, 0, 0, 0.45),
+        0 0 24px rgba(255, 43, 214, 0.07);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+    }
+
+    .card--pink .card-title {
+      color: var(--pink);
+      text-shadow: 0 0 10px rgba(255, 43, 214, 0.45);
+    }
+
+    .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Counter */
+    .counter-display {
+      text-align: center;
+      padding: 18px 12px;
+      margin-bottom: 16px;
+      border-radius: 14px;
+      background: #06080d;
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      box-shadow: inset 0 0 22px rgba(0, 240, 255, 0.08);
+    }
+
+    .counter-value {
+      font-size: clamp(3rem, 14vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      text-shadow:
+        0 0 12px rgba(0, 240, 255, 0.85),
+        0 0 28px rgba(0, 240, 255, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .counter-value.bump {
+      transform: scale(1.08);
+    }
+
+    .counter-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .btn-counter {
+      min-height: 60px;
+      font-size: 1.6rem;
+      color: #ffffff;
+      background: var(--surface-2);
+    }
+
+    .btn-minus {
+      border-color: rgba(255, 43, 214, 0.5);
+      color: #ffd1f6;
+      box-shadow: 0 0 16px rgba(255, 43, 214, 0.18);
+    }
+
+    .btn-minus:hover {
+      background: rgba(255, 43, 214, 0.14);
+      box-shadow: 0 0 22px rgba(255, 43, 214, 0.32);
+    }
+
+    .btn-plus {
+      border-color: rgba(0, 240, 255, 0.65);
+      color: #d9fcff;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+    }
+
+    .btn-plus:hover {
+      background: rgba(0, 240, 255, 0.14);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.38);
+    }
+
+    .counter-sub {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-chip {
+      min-height: 44px;
+      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(142, 160, 184, 0.28);
+      color: var(--text);
+    }
+
+    .btn-chip:hover {
+      border-color: rgba(0, 240, 255, 0.55);
+      color: var(--cyan);
+    }
+
+    .btn-reset {
+      color: #ffb3c1;
+      border-color: rgba(255, 77, 109, 0.35);
+    }
+
+    .btn-reset:hover {
+      border-color: var(--danger);
+      background: rgba(255, 77, 109, 0.12);
+      color: #ffd6de;
+    }
+
+    /* Notes */
+    .note-form {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 43, 214, 0.35);
+      background: #06080d;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    textarea::placeholder {
+      color: #64748b;
+    }
+
+    .btn-add {
+      min-height: 48px;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      color: #07090e;
+      background: linear-gradient(135deg, var(--pink), var(--cyan));
+      box-shadow:
+        0 0 18px rgba(255, 43, 214, 0.3),
+        0 0 18px rgba(0, 240, 255, 0.22);
+    }
+
+    .btn-add:hover {
+      filter: brightness(1.08);
+    }
+
+    .note-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .note-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(6, 8, 13, 0.9);
+      border: 1px solid rgba(142, 160, 184, 0.2);
+      display: grid;
+      gap: 8px;
+    }
+
+    .note-text {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.55;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .note-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .note-time {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .note-actions {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .btn-small {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(142, 160, 184, 0.28);
+      color: var(--text);
+    }
+
+    .btn-small:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn-del:hover {
+      border-color: var(--danger);
+      color: #ffd6de;
+      background: rgba(255, 77, 109, 0.14);
+    }
+
+    .empty {
+      margin: 0;
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      border: 1px dashed rgba(142, 160, 184, 0.25);
+      border-radius: 12px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(10, 14, 24, 0.96);
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      color: var(--cyan);
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <h1>NEON COUNTER &amp; NOTES</h1>
+        <p>新拠点 稼働テスト — 自動保存（ブラウザ内）</p>
+      </div>
+      <span class="status-pill"><span class="status-dot"></span>ONLINE</span>
+    </header>
+
+    <section class="card" aria-labelledby="counter-heading">
+      <div class="card-head">
+        <h2 id="counter-heading" class="card-title">Counter</h2>
+        <span class="meta">タップで即時反映</span>
+      </div>
+
+      <div class="counter-display">
+        <div id="count-value" class="counter-value" aria-live="polite">0</div>
+      </div>
+
+      <div class="counter-controls">
+        <button id="btn-minus" class="btn-counter btn-minus" type="button" aria-label="1減らす">−1</button>
+        <button id="btn-plus" class="btn-counter btn-plus" type="button" aria-label="1増やす">＋1</button>
+      </div>
+
+      <div class="counter-sub">
+        <button id="btn-plus5" class="btn-chip" type="button">＋5</button>
+        <button id="btn-plus10" class="btn-chip" type="button">＋10</button>
+        <button id="btn-reset" class="btn-chip btn-reset" type="button">リセット</button>
+      </div>
+    </section>
+
+    <section class="card card--pink" aria-labelledby="notes-heading">
+      <div class="card-head">
+        <h2 id="notes-heading" class="card-title">Quick Notes</h2>
+        <span id="note-count" class="meta">0 件</span>
+      </div>
+
+      <form id="note-form" class="note-form">
+        <textarea
+          id="note-input"
+          placeholder="ここにメモを入力…（Ctrl / Cmd + Enter でも追加できます）"
+          aria-label="メモ内容"
+        ></textarea>
+        <button class="btn-add" type="submit">メモを追加</button>
+      </form>
+
+      <ul id="note-list" class="note-list" aria-live="polite"></ul>
+    </section>
+
+    <footer>データはこの端末のブラウザ（localStorage）にのみ保存されます。</footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_COUNT = "satellite_neon_count_v1";
+      const STORAGE_NOTES = "satellite_neon_notes_v1";
+
+      const countEl = document.getElementById("count-value");
+      const noteCountEl = document.getElementById("note-count");
+      const noteForm = document.getElementById("note-form");
+      const noteInput = document.getElementById("note-input");
+      const noteList = document.getElementById("note-list");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+      }
+
+      function loadCount() {
+        const raw = localStorage.getItem(STORAGE_COUNT);
+        const parsed = Number.parseInt(raw ?? "0", 10);
+        return Number.isNaN(parsed) ? 0 : parsed;
+      }
+
+      function loadNotes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_NOTES);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      let count = loadCount();
+      let notes = loadNotes();
+
+      function renderCount(animate = false) {
+        countEl.textContent = String(count);
+        if (animate) {
+          countEl.classList.remove("bump");
+          void countEl.offsetWidth;
+          countEl.classList.add("bump");
+        }
+      }
+
+      function updateCount(delta) {
+        count += delta;
+        localStorage.setItem(STORAGE_COUNT, String(count));
+        renderCount(true);
+      }
+
+      function formatTime(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleString("ja-JP", {
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function saveNotes() {
+        localStorage.setItem(STORAGE_NOTES, JSON.stringify(notes));
+      }
+
+      function renderNotes() {
+        noteCountEl.textContent = `${notes.length} 件`;
+        noteList.textContent = "";
+
+        if (notes.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = "まだメモはありません。";
+          noteList.appendChild(empty);
+          return;
+        }
+
+        for (const note of notes) {
+          const li = document.createElement("li");
+          li.className = "note-item";
+
+          const p = document.createElement("p");
+          p.className = "note-text";
+          p.textContent = note.text;
+
+          const footer = document.createElement("div");
+          footer.className = "note-footer";
+
+          const time = document.createElement("span");
+          time.className = "note-time";
+          time.textContent = formatTime(note.createdAt);
+
+          const actions = document.createElement("div");
+          actions.className = "note-actions";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-small";
+          copyBtn.textContent = "コピー";
+          copyBtn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(note.text);
+              showToast("コピーしました");
+            } catch {
+              showToast("コピーに失敗しました");
+            }
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-small btn-del";
+          delBtn.textContent = "削除";
+          delBtn.addEventListener("click", () => {
+            notes = notes.filter((n) => n.id !== note.id);
+            saveNotes();
+            renderNotes();
+            showToast("メモを削除しました");
+          });
+
+          actions.append(copyBtn, delBtn);
+          footer.append(time, actions);
+          li.append(p, footer);
+          noteList.appendChild(li);
+        }
+      }
+
+      function addNote() {
+        const text = noteInput.value.trim();
+        if (!text) return;
+        const id = typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+        notes.unshift({
+          id,
+          text,
+          createdAt: new Date().toISOString(),
+        });
+        saveNotes();
+        noteInput.value = "";
+        renderNotes();
+        showToast("メモを追加しました");
+      }
+
+      document.getElementById("btn-minus").addEventListener("click", () => updateCount(-1));
+      document.getElementById("btn-plus").addEventListener("click", () => updateCount(1));
+      document.getElementById("btn-plus5").addEventListener("click", () => updateCount(5));
+      document.getElementById("btn-plus10").addEventListener("click", () => updateCount(10));
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        if (count === 0) return;
+        if (!confirm("カウンターを 0 にリセットしますか？")) return;
+        count = 0;
+        localStorage.setItem(STORAGE_COUNT, "0");
+        renderCount(true);
+        showToast("リセットしました");
+      });
+
+      noteForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        addNote();
+      });
+
+      noteInput.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          addNote();
+        }
+      });
+
+      renderCount(false);
+      renderNotes();
+    })();
+  </script>
+</body>
+</html>
