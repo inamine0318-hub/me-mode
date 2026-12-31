@@ -1,0 +1,19 @@
+{
+  "name": "ME MODE - Counter & Notes",
+  "short_name": "ME MODE",
+  "description": "スマホ対応・ネオンデザインのカウンター＆クイックメモ帳アプリ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07090e",
+  "theme_color": "#07090e",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

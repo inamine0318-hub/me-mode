@@ -4,19 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#07090e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ME MODE">
   <title>ME MODE | Counter &amp; Notes</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
   <style>
     :root {
       --bg: #07090e;
       --surface: rgba(14, 19, 30, 0.92);
       --surface-2: rgba(20, 27, 43, 0.95);
-      --line: rgba(0, 240, 255, 0.22);
+      --line: rgba(0, 240, 255, 0.24);
       --line-pink: rgba(255, 43, 214, 0.28);
       --text: #eef6ff;
       --muted: #8ea0b8;
       --cyan: #00f0ff;
       --pink: #ff2bd6;
       --lime: #39ff9f;
+      --amber: #ffd166;
       --danger: #ff4d6d;
       --radius: 16px;
       --font: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
@@ -43,9 +50,9 @@
     }
 
     .app {
-      width: min(100%, 560px);
+      width: min(100%, 580px);
       margin: 0 auto;
-      padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+      padding: max(18px, env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
       display: grid;
       gap: 18px;
     }
@@ -60,10 +67,10 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 1.25rem;
-      letter-spacing: 0.06em;
+      font-size: 1.35rem;
+      letter-spacing: 0.09em;
       color: #ffffff;
-      text-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.6);
     }
 
     .brand p {
@@ -82,7 +89,7 @@
       border: 1px solid rgba(57, 255, 159, 0.45);
       background: rgba(57, 255, 159, 0.08);
       color: var(--lime);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       box-shadow: 0 0 14px rgba(57, 255, 159, 0.16);
@@ -120,12 +127,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .card-title {
       margin: 0;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -143,15 +151,109 @@
       color: var(--muted);
     }
 
+    button {
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    textarea {
+      font-family: inherit;
+      color: var(--text);
+      background: #06080d;
+      border-radius: 10px;
+      border: 1px solid rgba(142, 160, 184, 0.28);
+      font-size: 0.95rem;
+    }
+
     /* Counter */
+    .counter-label-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .counter-label-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-color: rgba(0, 240, 255, 0.24);
+    }
+
+    .counter-label-input::placeholder,
+    .search-input::placeholder,
+    textarea::placeholder {
+      color: #64748b;
+    }
+
+    .goal-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(6, 8, 13, 0.75);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+    }
+
+    .goal-row.open {
+      display: flex;
+    }
+
+    .goal-row label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .goal-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      padding: 6px 10px;
+    }
+
     .counter-display {
+      position: relative;
       text-align: center;
-      padding: 18px 12px;
-      margin-bottom: 16px;
+      padding: 18px 12px 16px;
+      margin-bottom: 14px;
       border-radius: 14px;
       background: #06080d;
       border: 1px solid rgba(0, 240, 255, 0.28);
       box-shadow: inset 0 0 22px rgba(0, 240, 255, 0.08);
+    }
+
+    .counter-display.goal-reached {
+      border-color: rgba(57, 255, 159, 0.75);
+      box-shadow:
+        inset 0 0 24px rgba(57, 255, 159, 0.16),
+        0 0 18px rgba(57, 255, 159, 0.24);
     }
 
     .counter-value {
@@ -167,34 +269,75 @@
       transition: transform 0.12s ease;
     }
 
+    .counter-display.goal-reached .counter-value {
+      text-shadow:
+        0 0 14px rgba(57, 255, 159, 0.85),
+        0 0 28px rgba(57, 255, 159, 0.4);
+    }
+
     .counter-value.bump {
       transform: scale(1.08);
+    }
+
+    .goal-progress-wrap {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .goal-progress-wrap.visible {
+      display: block;
+    }
+
+    .goal-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .goal-badge {
+      display: none;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(57, 255, 159, 0.14);
+      border: 1px solid rgba(57, 255, 159, 0.55);
+      color: var(--lime);
+      font-weight: 700;
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+    }
+
+    .goal-reached .goal-badge {
+      display: inline-block;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+      transition: width 0.2s ease;
+    }
+
+    .goal-reached .progress-fill {
+      background: linear-gradient(90deg, var(--lime), var(--cyan));
+      box-shadow: 0 0 12px rgba(57, 255, 159, 0.7);
     }
 
     .counter-controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-    }
-
-    button {
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    button:focus-visible,
-    textarea:focus-visible {
-      outline: 2px solid var(--cyan);
-      outline-offset: 2px;
     }
 
     .btn-counter {
@@ -228,20 +371,20 @@
 
     .counter-sub {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
       margin-top: 10px;
     }
 
     .btn-chip {
       min-height: 44px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       background: rgba(255, 255, 255, 0.03);
       border-color: rgba(142, 160, 184, 0.28);
       color: var(--text);
     }
 
-    .btn-chip:hover {
+    .btn-chip:hover:not(:disabled) {
       border-color: rgba(0, 240, 255, 0.55);
       color: var(--cyan);
     }
@@ -251,35 +394,61 @@
       border-color: rgba(255, 77, 109, 0.35);
     }
 
-    .btn-reset:hover {
+    .btn-reset:hover:not(:disabled) {
       border-color: var(--danger);
       background: rgba(255, 77, 109, 0.12);
       color: #ffd6de;
+    }
+
+    .history-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .history-chip {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(142, 160, 184, 0.25);
+      background: rgba(6, 8, 13, 0.8);
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-chip--pos {
+      border-color: rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+    }
+
+    .history-chip--neg {
+      border-color: rgba(255, 43, 214, 0.35);
+      color: #ff9be9;
     }
 
     /* Notes */
     .note-form {
       display: grid;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     textarea {
       width: 100%;
-      min-height: 92px;
+      min-height: 90px;
       resize: vertical;
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 43, 214, 0.35);
-      background: #06080d;
-      color: var(--text);
-      font-family: inherit;
+      border-color: rgba(255, 43, 214, 0.35);
       font-size: 1rem;
       line-height: 1.5;
-    }
-
-    textarea::placeholder {
-      color: #64748b;
     }
 
     .btn-add {
@@ -297,6 +466,20 @@
       filter: brightness(1.08);
     }
 
+    .notes-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      padding: 6px 12px;
+    }
+
     .note-list {
       list-style: none;
       margin: 0;
@@ -309,9 +492,14 @@
       padding: 12px 14px;
       border-radius: 12px;
       background: rgba(6, 8, 13, 0.9);
-      border: 1px solid rgba(142, 160, 184, 0.2);
+      border: 1px solid rgba(142, 160, 184, 0.22);
       display: grid;
       gap: 8px;
+    }
+
+    .note-item.pinned {
+      border-color: rgba(255, 209, 102, 0.65);
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.12);
     }
 
     .note-text {
@@ -323,27 +511,50 @@
       color: var(--text);
     }
 
+    .note-edit-area {
+      min-height: 80px;
+      border-color: rgba(0, 240, 255, 0.45);
+    }
+
     .note-footer {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
+    .note-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pin-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--amber);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      background: rgba(255, 209, 102, 0.1);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
     .note-time {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
     .note-actions {
       display: inline-flex;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
     .btn-small {
       min-height: 36px;
-      padding: 0 12px;
-      font-size: 0.8rem;
+      padding: 0 10px;
+      font-size: 0.78rem;
       background: rgba(255, 255, 255, 0.04);
       border-color: rgba(142, 160, 184, 0.28);
       color: var(--text);
@@ -354,10 +565,30 @@
       color: var(--cyan);
     }
 
+    .btn-pin.active {
+      border-color: rgba(255, 209, 102, 0.65);
+      color: var(--amber);
+      background: rgba(255, 209, 102, 0.1);
+    }
+
+    .btn-save {
+      border-color: rgba(57, 255, 159, 0.55);
+      color: var(--lime);
+      background: rgba(57, 255, 159, 0.08);
+    }
+
     .btn-del:hover {
       border-color: var(--danger);
       color: #ffd6de;
       background: rgba(255, 77, 109, 0.14);
+    }
+
+    .notes-utility {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
     }
 
     .empty {
@@ -372,7 +603,7 @@
 
     footer {
       text-align: center;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
       padding-top: 4px;
     }
@@ -414,11 +645,38 @@
     <section class="card" aria-labelledby="counter-heading">
       <div class="card-head">
         <h2 id="counter-heading" class="card-title">Counter</h2>
-        <span class="meta">タップで即時反映</span>
+        <button id="btn-toggle-goal" class="btn-small" type="button">目標を設定</button>
       </div>
 
-      <div class="counter-display">
+      <div class="counter-label-row">
+        <input
+          id="counter-label"
+          class="counter-label-input"
+          type="text"
+          maxlength="40"
+          placeholder="カウント対象（例：集中セット / 水分補給）"
+          aria-label="カウンターのラベル"
+        >
+      </div>
+
+      <div id="goal-row" class="goal-row">
+        <label for="goal-input">目標値</label>
+        <input id="goal-input" class="goal-input" type="number" min="1" step="1" placeholder="例: 10">
+        <button id="btn-save-goal" class="btn-small btn-save" type="button">保存</button>
+        <button id="btn-clear-goal" class="btn-small" type="button">解除</button>
+      </div>
+
+      <div id="counter-display" class="counter-display">
         <div id="count-value" class="counter-value" aria-live="polite">0</div>
+        <div id="goal-progress-wrap" class="goal-progress-wrap">
+          <div class="goal-progress-meta">
+            <span id="goal-progress-text">0 / 0</span>
+            <span class="goal-badge">GOAL!</span>
+          </div>
+          <div class="progress-track">
+            <div id="goal-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
       </div>
 
       <div class="counter-controls">
@@ -429,8 +687,11 @@
       <div class="counter-sub">
         <button id="btn-plus5" class="btn-chip" type="button">＋5</button>
         <button id="btn-plus10" class="btn-chip" type="button">＋10</button>
+        <button id="btn-undo" class="btn-chip" type="button" disabled>戻す</button>
         <button id="btn-reset" class="btn-chip btn-reset" type="button">リセット</button>
       </div>
+
+      <div id="history-wrap" class="history-wrap" aria-label="最近の増減履歴"></div>
     </section>
 
     <section class="card card--pink" aria-labelledby="notes-heading">
@@ -448,27 +709,60 @@
         <button class="btn-add" type="submit">メモを追加</button>
       </form>
 
+      <div class="notes-toolbar">
+        <input
+          id="note-search"
+          class="search-input"
+          type="search"
+          placeholder="メモを検索…"
+          aria-label="メモを検索"
+        >
+        <button id="btn-clear-search" class="btn-small" type="button" hidden>クリア</button>
+      </div>
+
       <ul id="note-list" class="note-list" aria-live="polite"></ul>
+
+      <div id="notes-utility" class="notes-utility" hidden>
+        <button id="btn-copy-all" class="btn-small" type="button">全件コピー</button>
+        <button id="btn-export-json" class="btn-small" type="button">JSON書き出し</button>
+      </div>
     </section>
 
-    <footer>データはこの端末のブラウザ（localStorage）にのみ保存されます。</footer>
+    <footer>ME MODE — データはこの端末のブラウザ（localStorage）にのみ保存されます。</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
+      // Keep original keys so existing saved data is preserved seamlessly
       const STORAGE_COUNT = "satellite_neon_count_v1";
       const STORAGE_NOTES = "satellite_neon_notes_v1";
+      const STORAGE_META = "me_mode_counter_meta_v1";
+      const MAX_HISTORY = 6;
 
       const countEl = document.getElementById("count-value");
+      const counterDisplay = document.getElementById("counter-display");
+      const counterLabelInput = document.getElementById("counter-label");
+      const goalRow = document.getElementById("goal-row");
+      const goalInput = document.getElementById("goal-input");
+      const goalProgressWrap = document.getElementById("goal-progress-wrap");
+      const goalProgressText = document.getElementById("goal-progress-text");
+      const goalProgressFill = document.getElementById("goal-progress-fill");
+      const btnUndo = document.getElementById("btn-undo");
+      const historyWrap = document.getElementById("history-wrap");
+
       const noteCountEl = document.getElementById("note-count");
       const noteForm = document.getElementById("note-form");
       const noteInput = document.getElementById("note-input");
+      const noteSearch = document.getElementById("note-search");
+      const btnClearSearch = document.getElementById("btn-clear-search");
       const noteList = document.getElementById("note-list");
+      const notesUtility = document.getElementById("notes-utility");
       const toastEl = document.getElementById("toast");
 
       let toastTimer = null;
+      let editingId = null;
 
       function showToast(message) {
         toastEl.textContent = message;
@@ -477,38 +771,58 @@
         toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
       }
 
+      function safeParse(raw, fallback) {
+        try {
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
       function loadCount() {
         const raw = localStorage.getItem(STORAGE_COUNT);
         const parsed = Number.parseInt(raw ?? "0", 10);
         return Number.isNaN(parsed) ? 0 : parsed;
       }
 
+      function loadMeta() {
+        const parsed = safeParse(localStorage.getItem(STORAGE_META), {});
+        const goal = Number.isInteger(parsed.goal) && parsed.goal > 0 ? parsed.goal : null;
+        const history = Array.isArray(parsed.history) ? parsed.history.slice(0, MAX_HISTORY) : [];
+        return {
+          label: typeof parsed.label === "string" ? parsed.label : "",
+          goal,
+          history,
+        };
+      }
+
       function loadNotes() {
-        try {
-          const raw = localStorage.getItem(STORAGE_NOTES);
-          const parsed = raw ? JSON.parse(raw) : [];
-          return Array.isArray(parsed) ? parsed : [];
-        } catch {
-          return [];
-        }
+        const parsed = safeParse(localStorage.getItem(STORAGE_NOTES), []);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map((n) => ({
+          id: String(n.id ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`),
+          text: String(n.text ?? ""),
+          createdAt: n.createdAt ?? new Date().toISOString(),
+          updatedAt: n.updatedAt ?? null,
+          pinned: Boolean(n.pinned),
+        }));
       }
 
       let count = loadCount();
+      let meta = loadMeta();
       let notes = loadNotes();
+      let undoStack = [];
 
-      function renderCount(animate = false) {
-        countEl.textContent = String(count);
-        if (animate) {
-          countEl.classList.remove("bump");
-          void countEl.offsetWidth;
-          countEl.classList.add("bump");
-        }
+      function saveCount() {
+        localStorage.setItem(STORAGE_COUNT, String(count));
       }
 
-      function updateCount(delta) {
-        count += delta;
-        localStorage.setItem(STORAGE_COUNT, String(count));
-        renderCount(true);
+      function saveMeta() {
+        localStorage.setItem(STORAGE_META, JSON.stringify(meta));
+      }
+
+      function saveNotes() {
+        localStorage.setItem(STORAGE_NOTES, JSON.stringify(notes));
       }
 
       function formatTime(iso) {
@@ -522,25 +836,155 @@
         });
       }
 
-      function saveNotes() {
-        localStorage.setItem(STORAGE_NOTES, JSON.stringify(notes));
+      function renderCounter(animate = false) {
+        countEl.textContent = String(count);
+        if (animate) {
+          countEl.classList.remove("bump");
+          void countEl.offsetWidth;
+          countEl.classList.add("bump");
+        }
+
+        const hasGoal = Number.isInteger(meta.goal) && meta.goal > 0;
+        goalProgressWrap.classList.toggle("visible", hasGoal);
+        if (hasGoal) {
+          const pct = Math.max(0, Math.min(100, Math.round((count / meta.goal) * 100)));
+          goalProgressText.textContent = `${count} / ${meta.goal} (${pct}%)`;
+          goalProgressFill.style.width = `${pct}%`;
+          counterDisplay.classList.toggle("goal-reached", count >= meta.goal);
+        } else {
+          counterDisplay.classList.remove("goal-reached");
+        }
+
+        btnUndo.disabled = undoStack.length === 0;
+
+        historyWrap.textContent = "";
+        if (meta.history.length > 0) {
+          const title = document.createElement("span");
+          title.className = "history-label";
+          title.textContent = "履歴:";
+          historyWrap.appendChild(title);
+
+          for (const entry of meta.history) {
+            const chip = document.createElement("span");
+            const deltaText = entry.delta > 0 ? `+${entry.delta}` : String(entry.delta);
+            chip.className = "history-chip";
+            if (entry.delta > 0) chip.classList.add("history-chip--pos");
+            if (entry.delta < 0) chip.classList.add("history-chip--neg");
+            chip.textContent = `${deltaText} → ${entry.after}`;
+            historyWrap.appendChild(chip);
+          }
+        }
+      }
+
+      function applyCountChange(nextCount, deltaLabel) {
+        if (nextCount === count) return;
+        undoStack.push({
+          prevCount: count,
+          prevHistory: meta.history.slice(),
+        });
+        if (undoStack.length > 30) undoStack.shift();
+
+        count = nextCount;
+        meta.history.unshift({
+          delta: deltaLabel,
+          after: count,
+          at: new Date().toISOString(),
+        });
+        meta.history = meta.history.slice(0, MAX_HISTORY);
+        saveCount();
+        saveMeta();
+        renderCounter(true);
+
+        if (meta.goal && count >= meta.goal && count - deltaLabel < meta.goal) {
+          showToast("目標達成!");
+        }
+      }
+
+      function sortedAndFilteredNotes() {
+        const query = noteSearch.value.trim().toLowerCase();
+        const filtered = query
+          ? notes.filter((n) => n.text.toLowerCase().includes(query))
+          : notes.slice();
+        return filtered.sort((a, b) => {
+          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+          return String(b.createdAt).localeCompare(String(a.createdAt));
+        });
       }
 
       function renderNotes() {
-        noteCountEl.textContent = `${notes.length} 件`;
+        const visibleNotes = sortedAndFilteredNotes();
+        const query = noteSearch.value.trim();
+
+        noteCountEl.textContent = query
+          ? `${visibleNotes.length} / ${notes.length} 件`
+          : `${notes.length} 件`;
+        btnClearSearch.hidden = !query;
+        notesUtility.hidden = notes.length === 0;
         noteList.textContent = "";
 
-        if (notes.length === 0) {
+        if (visibleNotes.length === 0) {
           const empty = document.createElement("p");
           empty.className = "empty";
-          empty.textContent = "まだメモはありません。";
+          empty.textContent = query ? "一致するメモはありません。" : "まだメモはありません。";
           noteList.appendChild(empty);
           return;
         }
 
-        for (const note of notes) {
+        for (const note of visibleNotes) {
           const li = document.createElement("li");
           li.className = "note-item";
+          if (note.pinned) li.classList.add("pinned");
+
+          if (editingId === note.id) {
+            const editArea = document.createElement("textarea");
+            editArea.className = "note-edit-area";
+            editArea.value = note.text;
+            editArea.setAttribute("aria-label", "メモを編集");
+
+            const editFooter = document.createElement("div");
+            editFooter.className = "note-footer";
+
+            const hint = document.createElement("span");
+            hint.className = "note-time";
+            hint.textContent = "編集中";
+
+            const editActions = document.createElement("div");
+            editActions.className = "note-actions";
+
+            const saveBtn = document.createElement("button");
+            saveBtn.type = "button";
+            saveBtn.className = "btn-small btn-save";
+            saveBtn.textContent = "保存";
+            saveBtn.addEventListener("click", () => {
+              const updated = editArea.value.trim();
+              if (!updated) {
+                showToast("空のメモは保存できません");
+                return;
+              }
+              note.text = updated;
+              note.updatedAt = new Date().toISOString();
+              editingId = null;
+              saveNotes();
+              renderNotes();
+              showToast("メモを更新しました");
+            });
+
+            const cancelBtn = document.createElement("button");
+            cancelBtn.type = "button";
+            cancelBtn.className = "btn-small";
+            cancelBtn.textContent = "キャンセル";
+            cancelBtn.addEventListener("click", () => {
+              editingId = null;
+              renderNotes();
+            });
+
+            editActions.append(saveBtn, cancelBtn);
+            editFooter.append(hint, editActions);
+            li.append(editArea, editFooter);
+            noteList.appendChild(li);
+            requestAnimationFrame(() => editArea.focus());
+            continue;
+          }
 
           const p = document.createElement("p");
           p.className = "note-text";
@@ -549,12 +993,43 @@
           const footer = document.createElement("div");
           footer.className = "note-footer";
 
+          const metaLeft = document.createElement("div");
+          metaLeft.className = "note-meta-left";
+          if (note.pinned) {
+            const pinBadge = document.createElement("span");
+            pinBadge.className = "pin-badge";
+            pinBadge.textContent = "PIN";
+            metaLeft.appendChild(pinBadge);
+          }
           const time = document.createElement("span");
           time.className = "note-time";
-          time.textContent = formatTime(note.createdAt);
+          time.textContent = note.updatedAt
+            ? `${formatTime(note.updatedAt)} 更新`
+            : formatTime(note.createdAt);
+          metaLeft.appendChild(time);
 
           const actions = document.createElement("div");
           actions.className = "note-actions";
+
+          const pinBtn = document.createElement("button");
+          pinBtn.type = "button";
+          pinBtn.className = note.pinned ? "btn-small btn-pin active" : "btn-small btn-pin";
+          pinBtn.textContent = note.pinned ? "解除" : "ピン";
+          pinBtn.addEventListener("click", () => {
+            note.pinned = !note.pinned;
+            saveNotes();
+            renderNotes();
+            showToast(note.pinned ? "ピン留めしました" : "ピンを解除しました");
+          });
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-small";
+          editBtn.textContent = "編集";
+          editBtn.addEventListener("click", () => {
+            editingId = note.id;
+            renderNotes();
+          });
 
           const copyBtn = document.createElement("button");
           copyBtn.type = "button";
@@ -580,8 +1055,8 @@
             showToast("メモを削除しました");
           });
 
-          actions.append(copyBtn, delBtn);
-          footer.append(time, actions);
+          actions.append(pinBtn, editBtn, copyBtn, delBtn);
+          footer.append(metaLeft, actions);
           li.append(p, footer);
           noteList.appendChild(li);
         }
@@ -598,6 +1073,8 @@
           id,
           text,
           createdAt: new Date().toISOString(),
+          updatedAt: null,
+          pinned: false,
         });
         saveNotes();
         noteInput.value = "";
@@ -605,16 +1082,62 @@
         showToast("メモを追加しました");
       }
 
-      document.getElementById("btn-minus").addEventListener("click", () => updateCount(-1));
-      document.getElementById("btn-plus").addEventListener("click", () => updateCount(1));
-      document.getElementById("btn-plus5").addEventListener("click", () => updateCount(5));
-      document.getElementById("btn-plus10").addEventListener("click", () => updateCount(10));
+      // Initialize counter metadata inputs
+      counterLabelInput.value = meta.label;
+      if (meta.goal) goalInput.value = String(meta.goal);
+
+      counterLabelInput.addEventListener("input", () => {
+        meta.label = counterLabelInput.value.trim();
+        saveMeta();
+      });
+
+      document.getElementById("btn-toggle-goal").addEventListener("click", () => {
+        const open = goalRow.classList.toggle("open");
+        if (open) goalInput.focus();
+      });
+
+      document.getElementById("btn-save-goal").addEventListener("click", () => {
+        const value = Number.parseInt(goalInput.value, 10);
+        if (Number.isNaN(value) || value <= 0) {
+          showToast("1以上の数値を入力してください");
+          return;
+        }
+        meta.goal = value;
+        saveMeta();
+        goalRow.classList.remove("open");
+        renderCounter(false);
+        showToast(`目標を ${value} に設定しました`);
+      });
+
+      document.getElementById("btn-clear-goal").addEventListener("click", () => {
+        meta.goal = null;
+        goalInput.value = "";
+        saveMeta();
+        goalRow.classList.remove("open");
+        renderCounter(false);
+        showToast("目標を解除しました");
+      });
+
+      document.getElementById("btn-minus").addEventListener("click", () => applyCountChange(count - 1, -1));
+      document.getElementById("btn-plus").addEventListener("click", () => applyCountChange(count + 1, 1));
+      document.getElementById("btn-plus5").addEventListener("click", () => applyCountChange(count + 5, 5));
+      document.getElementById("btn-plus10").addEventListener("click", () => applyCountChange(count + 10, 10));
+
+      btnUndo.addEventListener("click", () => {
+        const prev = undoStack.pop();
+        if (!prev) return;
+        count = prev.prevCount;
+        meta.history = prev.prevHistory;
+        saveCount();
+        saveMeta();
+        renderCounter(true);
+        showToast("1つ戻しました");
+      });
+
       document.getElementById("btn-reset").addEventListener("click", () => {
         if (count === 0) return;
         if (!confirm("カウンターを 0 にリセットしますか？")) return;
-        count = 0;
-        localStorage.setItem(STORAGE_COUNT, "0");
-        renderCount(true);
+        applyCountChange(0, -count);
         showToast("リセットしました");
       });
 
@@ -630,7 +1153,51 @@
         }
       });
 
-      renderCount(false);
+      noteSearch.addEventListener("input", () => {
+        editingId = null;
+        renderNotes();
+      });
+
+      btnClearSearch.addEventListener("click", () => {
+        noteSearch.value = "";
+        editingId = null;
+        renderNotes();
+        noteSearch.focus();
+      });
+
+      document.getElementById("btn-copy-all").addEventListener("click", async () => {
+        const text = sortedAndFilteredNotes()
+          .map((n) => `${n.pinned ? "[PIN] " : ""}${n.text}`)
+          .join("\n\n---\n\n");
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("全メモをコピーしました");
+        } catch {
+          showToast("コピーに失敗しました");
+        }
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const payload = {
+          app: "ME MODE",
+          exportedAt: new Date().toISOString(),
+          counter: { count, label: meta.label, goal: meta.goal, history: meta.history },
+          notes,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `me-mode-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("JSONを書き出しました");
+      });
+
+      renderCounter(false);
       renderNotes();
     })();
   </script>
